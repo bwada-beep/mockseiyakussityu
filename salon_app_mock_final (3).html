@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うなじ矯正サロン 分析アプリ（Mock 最終版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2ECE2; --paper:#FBF8F2; --paper2:#F6F0E6; --ink:#2B2825; --ink2:#5C544A; --muted:#9A9082;
+    --line:#E6DCC9; --line2:#EFE7D8; --terra:#B05F3C; --terra-d:#8F4A2C;
+    --sage:#4C6F5E; --sage-d:#3a5648; --sage-l:#E4ECE5; --amber:#A9791F; --amber-d:#7d590f; --amber-l:#F4EAD2;
+    --loss:#A8504C; --shadow:0 1px 2px rgba(60,45,30,.04), 0 8px 24px rgba(80,55,30,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 0% 0%, rgba(176,95,60,.05), transparent 40%),radial-gradient(circle at 100% 100%, rgba(76,111,94,.05), transparent 40%);background-attachment:fixed;}
+  .serif{font-family:"Shippori Mincho",serif;}
+  .app{max-width:720px;margin:0 auto;padding:18px 16px 60px;}
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+  .mk{width:40px;height:40px;border-radius:11px;flex:0 0 40px;background:linear-gradient(135deg,var(--terra),var(--terra-d));color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Shippori Mincho";font-weight:800;font-size:21px;}
+  .topbar .nm{font-family:"Shippori Mincho";font-weight:700;font-size:16px;line-height:1.2;} .topbar .sub{font-size:11px;color:var(--muted);}
+  .mockbadge{font-size:10px;letter-spacing:.1em;color:var(--terra-d);background:#F3E3DF;border:1px solid #E7C8bf;padding:3px 8px;border-radius:20px;font-weight:700;margin-left:auto;}
+
+  .nav{display:flex;background:var(--paper2);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px;margin:14px 0 18px;}
+  .nav button{flex:1;font-family:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--ink2);padding:9px 4px;border-radius:8px;cursor:pointer;transition:.15s;}
+  .nav button.on{background:var(--ink);color:#F7EFE2;}
+  .view{display:none;} .view.on{display:block;animation:fade .3s;}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  #view-staff .inner{max-width:470px;margin:0 auto;}
+
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .head .t1{font-size:12px;color:var(--muted);} .head .t2{font-family:"Shippori Mincho";font-weight:700;font-size:20px;line-height:1.3;}
+  .periodtoggle{display:inline-flex;gap:4px;background:var(--paper2);border:1px solid var(--line);border-radius:9px;padding:3px;margin:10px 0 4px;}
+  .periodtoggle button{font-family:inherit;font-size:11.5px;font-weight:700;border:0;background:none;color:var(--ink2);padding:5px 14px;border-radius:7px;cursor:pointer;}
+  .periodtoggle button.on{background:var(--sage);color:#fff;}
+  .hello{background:var(--sage-l);border-radius:14px;padding:12px 15px;font-size:13px;color:var(--sage-d);margin:10px 0 16px;} .hello b{color:var(--sage-d);}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px;}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:12px 8px;text-align:center;box-shadow:var(--shadow);}
+  .stat .v{font-family:"Shippori Mincho";font-size:24px;font-weight:700;line-height:1;} .stat .v small{font-size:11px;font-weight:500;color:var(--ink2);font-family:"Zen Kaku Gothic New";}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600;} .stat .d{font-size:10px;color:var(--sage);font-weight:700;margin-top:2px;}
+
+  .sec{margin-bottom:18px;}
+  .sh{display:flex;align-items:center;gap:8px;font-family:"Shippori Mincho";font-weight:700;font-size:15.5px;margin:0 0 10px;}
+  .sh .dot{width:9px;height:9px;border-radius:50%;} .dot.g{background:var(--sage);} .dot.a{background:var(--amber);} .dot.f{background:var(--terra);} .dot.b{background:var(--ink);}
+  .sh .tagnew{font-size:9px;font-weight:700;background:var(--amber-l);color:var(--amber-d);padding:1px 7px;border-radius:20px;}
+
+  .item{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:12px 15px;margin-bottom:9px;box-shadow:var(--shadow);}
+  .item.good{border-left:4px solid var(--sage);border-radius:0 13px 13px 0;}
+  .item .ti{font-weight:700;font-size:14px;margin-bottom:3px;} .item .ds{font-size:13px;color:var(--ink2);}
+  .item .eg{font-size:11.5px;color:var(--muted);margin-top:6px;background:var(--paper2);border-radius:8px;padding:6px 9px;}
+  .next{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:9px;box-shadow:var(--shadow);}
+  .next .nh{display:flex;align-items:flex-start;gap:10px;}
+  .next .num{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--amber-l);color:var(--amber-d);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:"Shippori Mincho";}
+  .next .act{font-weight:700;font-size:14px;} .next .why{font-size:12px;color:var(--ink2);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);} .next .why b{color:var(--amber-d);}
+  .follow{background:var(--amber-l);border-radius:13px;padding:12px 15px;font-size:13px;color:var(--amber-d);} .follow b{font-weight:700;}
+
+  .journal{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:13px 15px;box-shadow:var(--shadow);}
+  .journal .jnote{font-size:12px;color:var(--ink2);background:var(--sage-l);border-radius:9px;padding:8px 11px;}
+  .jlog{margin-top:11px;} .jentry{border-top:1px dashed var(--line);padding:9px 0;font-size:12.5px;} .jentry .jd{font-size:10.5px;color:var(--muted);font-weight:700;}
+  .jentry .jtag{font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px;} .jtag.k{background:var(--sage-l);color:var(--sage-d);} .jtag.s{background:var(--amber-l);color:var(--amber-d);}
+  .journal .jhint{font-size:11.5px;color:var(--muted);margin-top:10px;} .journal .jhint b{color:var(--sage-d);}
+
+  .chat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);}
+  .chat .ch{font-size:12px;color:var(--muted);margin-bottom:9px;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chips button{font-family:inherit;font-size:12px;font-weight:600;color:var(--terra-d);background:var(--paper2);border:1px solid #E7C8bf;border-radius:20px;padding:7px 12px;cursor:pointer;transition:.15s;}
+  .chips button:hover{background:var(--terra);color:#fff;border-color:var(--terra);}
+  .reply{margin-top:11px;font-size:13px;line-height:1.65;background:var(--sage-l);border-radius:12px;padding:0;max-height:0;overflow:hidden;transition:.35s;color:var(--sage-d);} .reply.on{padding:12px 14px;max-height:340px;} .reply b{color:var(--sage-d);}
+
+  .search{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-family:inherit;font-size:13px;background:var(--paper);color:var(--ink);margin-bottom:12px;box-shadow:var(--shadow);}
+  .pickbar{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+  .pick{font-family:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:6px 15px;color:var(--ink2);cursor:pointer;}
+  .pick.on{background:var(--ink);color:#F7EFE2;border-color:var(--ink);}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .panel .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;}
+  .panel h3{font-family:"Shippori Mincho";font-weight:700;font-size:15px;margin:0;} .panel .hint{font-size:11px;color:var(--muted);}
+  .switch{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2);font-weight:600;cursor:pointer;user-select:none;}
+  .switch input{display:none;} .switch .track{width:34px;height:19px;background:var(--line);border-radius:20px;position:relative;transition:.2s;}
+  .switch input:checked + .track{background:var(--sage);}
+  .switch .track:after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;} .switch input:checked + .track:after{transform:translateX(15px);}
+  .bar{display:grid;grid-template-columns:92px 1fr 40px;align-items:center;gap:10px;font-size:12.5px;margin-bottom:9px;}
+  .bar.click{cursor:pointer;border-radius:8px;padding:3px 5px;margin-left:-5px;transition:.12s;} .bar.click:hover{background:var(--paper2);}
+  .bar .nmb{color:var(--ink2);font-weight:600;}
+  .trk{height:10px;background:var(--paper2);border:1px solid var(--line2);border-radius:20px;overflow:hidden;}
+  .fil{height:100%;border-radius:20px;background:var(--sage);} .fil.t{background:var(--terra);} .fil.s{background:var(--sage);}
+  .bar .pc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+  .star{color:var(--amber);font-size:11px;margin-left:4px;}
+  .detail{background:var(--sage-l);border-radius:11px;padding:0;max-height:0;overflow:hidden;transition:.35s;margin-top:6px;} .detail.on{padding:13px 15px;max-height:460px;}
+  .detail h4{margin:0 0 7px;font-family:"Shippori Mincho";font-size:14px;color:var(--sage-d);}
+  .detail .dl{font-size:12.5px;margin-bottom:5px;} .detail .dl b{color:var(--sage-d);}
+  .detail .cmt{font-size:12px;color:var(--ink2);background:var(--paper);border-radius:8px;padding:6px 10px;margin-top:5px;}
+  .trend{display:flex;align-items:flex-end;gap:12px;height:140px;padding-top:6px;}
+  .tcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .trate{font-size:10.5px;font-weight:700;color:var(--sage-d);margin-bottom:3px;}
+  .tbar{width:62%;background:linear-gradient(180deg,#6d917f,var(--sage));border-radius:6px 6px 0 0;}
+  .tcnt{font-size:9.5px;color:var(--muted);margin-top:4px;} .tm{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;} th,td{padding:7px 9px;border-bottom:1px solid var(--line2);text-align:left;} th{color:var(--muted);font-size:11px;font-weight:700;} td.r,th.r{text-align:right;}
+  .most{font-size:9.5px;font-weight:700;background:var(--amber-l);color:var(--amber-d);padding:1px 6px;border-radius:20px;margin-left:5px;}
+  .seg{font-size:12px;color:var(--ink2);background:var(--paper2);border-radius:9px;padding:9px 11px;margin-top:10px;} .seg b{color:var(--ink);}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;} @media(max-width:620px){.duo{grid-template-columns:1fr}}
+  .mini{font-size:12px;} .mini .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);} .mini .row:last-child{border:0;}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--sage-l);color:var(--sage);}
+
+  .rtoggle{display:flex;gap:6px;background:var(--paper2);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:16px;}
+  .rtoggle button{flex:1;font-family:inherit;font-size:13px;font-weight:700;border:0;background:none;color:var(--ink2);padding:9px 6px;border-radius:8px;cursor:pointer;} .rtoggle button.on{background:var(--terra);color:#fff;}
+  .doc{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);}
+  .rhead{border-bottom:2px solid var(--terra);padding-bottom:12px;margin-bottom:16px;} .rhead .rk{font-size:11px;color:var(--terra-d);font-weight:700;letter-spacing:.1em;} .rhead h1{font-family:"Shippori Mincho";font-size:21px;margin:4px 0 2px;} .rhead .rp{font-size:12px;color:var(--muted);}
+  .rsec{margin-bottom:18px;} .rsec h2{font-family:"Shippori Mincho";font-size:14.5px;margin:0 0 9px;display:flex;align-items:center;gap:7px;} .rsec h2 .b{width:4px;height:15px;border-radius:2px;background:var(--terra);}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;} @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kp{background:var(--paper2);border:1px solid var(--line2);border-radius:11px;padding:11px 8px;text-align:center;} .kp .v{font-family:"Shippori Mincho";font-size:20px;font-weight:700;line-height:1;} .kp .v small{font-size:10px;font-weight:500;} .kp .l{font-size:10px;color:var(--muted);margin-top:4px;} .kp .d{font-size:9.5px;font-weight:700;margin-top:2px;} .up{color:var(--sage);} .down{color:var(--loss);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;} @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  .tile{border-radius:11px;padding:11px 13px;font-size:12.5px;} .tile.good{background:var(--sage-l);} .tile.good .h{color:var(--sage-d);} .tile.watch{background:#F6E7E4;} .tile.watch .h{color:var(--loss);} .tile .h{font-size:10.5px;font-weight:700;margin-bottom:4px;} .tile .nm2{font-weight:700;}
+  .kz{background:var(--paper2);border:1px solid var(--line2);border-radius:12px;padding:13px 15px;} .kz .kzt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .kzchip{font-size:11px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 10px;color:var(--ink2);} .kzchip b{color:var(--terra-d);margin-left:3px;}
+  .kzitem{border-radius:9px;padding:8px 11px;font-size:12px;margin-bottom:7px;} .kzitem .kh{font-size:10px;font-weight:700;margin-bottom:2px;}
+  .kzitem.gd{background:var(--sage-l);} .kzitem.gd .kh{color:var(--sage-d);} .kzitem.st{background:#F6E7E4;} .kzitem.st .kh{color:var(--loss);} .kzitem.sg{background:var(--amber-l);} .kzitem.sg .kh{color:var(--amber-d);}
+  .kznote{font-size:10.5px;color:var(--muted);margin-top:8px;}
+  .focus{background:var(--ink);color:#F1ECE2;border-radius:12px;padding:13px 16px;font-size:13px;} .focus .h{font-family:"Shippori Mincho";font-weight:700;font-size:13.5px;margin-bottom:6px;} .focus ol{margin:0;padding-left:20px;} .focus li{margin:3px 0;}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="mk">凪</div>
+    <div><div class="nm">うなじ矯正サロン 分析</div><div class="sub">成約・失注 ダッシュボード</div></div>
+    <span class="mockbadge">● MOCK 最終版 ／ ダミー</span>
+  </div>
+
+  <div class="nav">
+    <button class="on" onclick="nav('staff',this)">スタッフ画面</button>
+    <button onclick="nav('admin',this)">管理者ダッシュボード</button>
+    <button onclick="nav('report',this)">打ち合わせレポート</button>
+  </div>
+
+  <!-- ===== STAFF ===== -->
+  <section id="view-staff" class="view on">
+    <div class="inner">
+      <div class="head">
+        <div class="mk" style="width:38px;height:38px;flex-basis:38px;font-size:19px;">佐</div>
+        <div><div class="t1" id="s-period">2026年 5月のふり返り ・ 梅田店</div><div class="t2">佐藤 美咲さん</div></div>
+      </div>
+      <div class="periodtoggle"><button class="on" onclick="period('month',this)">月</button><button onclick="period('week',this)">週</button></div>
+      <div class="hello">今月もおつかれさまでした。お客様に寄り添う対応が光っていました。<br><b>あと一歩で成約に届く場面</b>がいくつかあったので、一緒に見ていきましょう。</div>
+      <div class="stats" id="s-stats">
+        <div class="stat"><div class="v">11<small>件</small></div><div class="l">担当</div></div>
+        <div class="stat"><div class="v">5<small>件</small></div><div class="l">成約</div><div class="d">先月 +1</div></div>
+        <div class="stat"><div class="v">45<small>%</small></div><div class="l">成約率</div><div class="d">先月 +6pt</div></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span class="dot g"></span>できていたこと</div>
+        <div class="item good"><div class="ti">お客様のペースを尊重できている</div><div class="ds">押し売りせず、相手の事情に合わせた提案ができていました。</div><div class="eg">例）通院が不安なお客様に「月2回でも大丈夫ですよ」と柔軟に提示</div></div>
+        <div class="item good"><div class="ti">悩みをしっかり聞けている</div><div class="ds">ヒアリングで状況を引き出せているので、あとは提案の一押しが課題です。</div></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span class="dot a"></span>次に試すと効果が大きいこと</div>
+        <div class="next"><div class="nh"><div class="num">1</div><div class="act">価格の話になったら、まず少回数プランから</div></div><div class="why"><b>なぜ？</b> 今月の失注で一番多かったのが「料金が高い」。少回数から入って「1回あたり◯円」で価値を伝えると届きやすくなります。</div></div>
+        <div class="next"><div class="nh"><div class="num">2</div><div class="act">「持ち帰り」の前に、もう一問</div></div><div class="why"><b>なぜ？</b> 「家族に相談」で帰られたお客様に、帰る前に<b>「相談で一番気になる点は？」</b>と聞いておくと、後のフォローがしやすくなります。</div></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span class="dot f"></span>フォローのお知らせ</div>
+        <div class="follow"><b>5/17のお客様、返答日の連絡がまだ未実施です。</b><br>予約表を見ると来週の枠が空いています。今日のうちに一本いれてみましょう。戻ってきてくれるチャンスです。</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span class="dot b"></span>本日の気づき・次の作戦<span class="tagnew">追加</span></div>
+        <div class="journal">
+          <div class="jnote">スタッフが<b>スプレッドシートに記入</b>した「気づき・次の作戦」を読み込み、AIがレポート・アドバイスに活用します（入力は従来どおりシートで）。</div>
+          <div class="jlog">
+            <div class="jentry"><div class="jd">5/24<span class="jtag s">次の作戦</span></div>来週の主婦層には、最初に体験で軽さを実感 → そのあと12回プランから提案する流れで試す。</div>
+            <div class="jentry"><div class="jd">5/24<span class="jtag k">気づき</span></div>体験中に「肩こりが原因かも」と一緒に気づけたお客様は、提案がすんなり通った。最初の問診を丁寧に。</div>
+            <div class="jentry"><div class="jd">5/20<span class="jtag k">気づき</span></div>価格を聞かれて焦って割引から入ってしまった。次は価値→金額の順を意識する。</div>
+          </div>
+          <div class="jhint">↑ この気づき・作戦を <b>「次に試すこと」</b>の根拠としてAIが参照しています。</div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span class="dot g"></span>AIに相談</div>
+        <div class="chat">
+          <div class="ch">気になることを聞いてみてください</div>
+          <div class="chips"><button onclick="chat('s',0)">次どうすればいい？</button><button onclick="chat('s',1)">うまくいった人のやり方は？</button><button onclick="chat('s',2)">私の強みは？</button></div>
+          <div class="reply" id="reply-s"></div>
+        </div>
+      </div>
+      <div class="foot">この画面はあなた専用です。評価のためではなく、次の一歩を見つけるためのものです。</div>
+    </div>
+  </section>
+
+  <!-- ===== ADMIN ===== -->
+  <section id="view-admin" class="view">
+    <input class="search" placeholder="🔍 スタッフ名で検索（例：田中）" oninput="applyFilters()" id="search">
+    <div class="pickbar">
+      <button class="pick on" onclick="store('梅田店',this)">梅田店</button>
+      <button class="pick" onclick="store('難波店',this)">難波店</button>
+      <button class="pick" onclick="store('全店',this)">全店</button>
+    </div>
+    <div class="stats" id="a-kpi" style="margin-bottom:14px;"></div>
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">成約率・担当件数の推移</h3>
+      <div class="trend" id="a-trend"></div>
+      <div class="hint" style="margin-top:8px;">棒＝担当件数／上の数字＝成約率。月別の推移を確認できます。</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>担当者別 成約率</h3><label class="switch"><input type="checkbox" id="topflt" onchange="applyFilters()"><span class="track"></span>うまくいった人（45%↑）</label></div>
+      <div id="stafflist"></div>
+      <div class="detail" id="staffdetail"></div>
+      <div class="hint" style="margin-top:8px;">名前をタップ → その人のやり方・コメント・得意プランを抽出</div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">大まかなネック ランキング（今月）</h3>
+      <div id="a-necks"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>プラン別の傾向</h3><span class="hint">回数は仮（要先方確認）</span></div>
+      <div id="a-plan"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">割引・支払い</h3>
+      <div class="mini" id="a-discount"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">AIに質問</h3>
+      <div class="chat" style="box-shadow:none;border:0;padding:0;background:none;">
+        <div class="chips"><button onclick="chat('a',0)">この店舗の今月の状況は？</button><button onclick="chat('a',1)">要改善のスタッフは？</button><button onclick="chat('a',2)">うまくいった人の共通点は？</button></div>
+        <div class="reply" id="reply-a"></div>
+      </div>
+    </div>
+    <div class="foot">管理者ダッシュボード：検索・店舗横断・推移・うまくいった人の抽出・AIチャット（Mock）</div>
+  </section>
+
+  <!-- ===== REPORT ===== -->
+  <section id="view-report" class="view">
+    <div class="rtoggle">
+      <button class="on" onclick="repTab('umeda',this)">梅田店</button>
+      <button onclick="repTab('namba',this)">難波店</button>
+      <button onclick="repTab('all',this)">全店合計</button>
+    </div>
+    <div id="rep-body"></div>
+    <div class="foot">店舗別＝各店の状況／全店合計＝横断と店舗比較。気づきはテーマ集約で表示（生データは別紙参照）。</div>
+  </section>
+</div>
+
+<script>
+  function nav(v,btn){
+    document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    document.querySelectorAll('.view').forEach(function(s){s.classList.remove('on');});
+    document.getElementById('view-'+v).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  var P={
+    month:{lab:'2026年 5月のふり返り ・ 梅田店',s:[['11','件','担当',''],['5','件','成約','先月 +1'],['45','%','成約率','先月 +6pt']]},
+    week:{lab:'今週（5/19〜5/25）のふり返り ・ 梅田店',s:[['4','件','担当',''],['2','件','成約','前週 +1'],['50','%','成約率','前週 +8pt']]}
+  };
+  function period(p,btn){
+    document.querySelectorAll('.periodtoggle button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    document.getElementById('s-period').textContent=P[p].lab;
+    document.getElementById('s-stats').innerHTML=P[p].s.map(function(x){
+      return '<div class="stat"><div class="v">'+x[0]+'<small>'+x[1]+'</small></div><div class="l">'+x[2]+'</div>'+(x[3]?'<div class="d">'+x[3]+'</div>':'')+'</div>';
+    }).join('');
+  }
+  var ADMIN={
+    '梅田店':{
+      kpi:[['60','%','成約率','先月 +6pt'],['18/12','','成約 / 失注',''],['33','%','フォロー復活率','']],
+      trend:[['1月',22,48],['2月',24,50],['3月',27,53],['4月',25,52],['5月',30,60]],
+      staff:[['田中 葵',70,1,'tanaka'],['鈴木 玲奈',65,1,'suzuki'],['佐藤 美咲',45,0,'sato'],['山田 健',38,0,'yamada']],
+      necks:[['金銭',12],['効果不安',8],['検討',6],['通いにくさ',5],['家族相談',3]],
+      plan:{rows:[['12回','学生・主婦',18,'68%',1],['18回','社会人',14,'61%',0],['24回','社会人',9,'52%',0]],seg:'学生・主婦は <b>12回</b>、社会人は <b>18回</b> が中心。高額の24回は件数は少ないが社会人に提案多め。'},
+      disc:[['割引提案の比率','58%',1],['　うち24回プラン','72%',0],['全額払い','64%',1],['分割払い','36%',0]],
+      status:'梅田店は成約率<b>60%</b>（先月+6pt）、担当30件。失注の主因は<b>金銭ネック12件</b>。フォロー未実施が2件あるので早めの連絡を推奨します。'
+    },
+    '難波店':{
+      kpi:[['54','%','成約率','先月 -2pt'],['14/12','','成約 / 失注',''],['28','%','フォロー復活率','']],
+      trend:[['1月',20,46],['2月',22,49],['3月',25,55],['4月',24,57],['5月',26,54]],
+      staff:[['高橋 美穂',62,1,'takahashi'],['中村 彩',55,1,'nakamura'],['伊藤 駿',41,0,'ito']],
+      necks:[['効果不安',9],['金銭',7],['通いにくさ',6],['検討',4],['家族相談',2]],
+      plan:{rows:[['18回','社会人',12,'63%',1],['12回','学生',9,'66%',0],['24回','社会人',7,'48%',0]],seg:'社会人は <b>18回</b> が中心。失注の主因は効果不安で、効果実感の見せ方が鍵。'},
+      disc:[['割引提案の比率','49%',1],['　うち24回プラン','61%',0],['全額払い','58%',1],['分割払い','42%',0]],
+      status:'難波店は成約率<b>54%</b>（先月-2pt）。失注の主因は<b>効果不安9件</b>。フォロー漏れが目立つので予約表との連動を推奨します。'
+    },
+    '全店':{
+      kpi:[['58','%','平均成約率','先月 +3pt'],['41/30','','成約 / 失注',''],['31','%','フォロー復活率','']],
+      trend:[['1月',42,47],['2月',46,50],['3月',52,54],['4月',49,55],['5月',56,58]],
+      staff:[['田中 葵',70,1,'tanaka'],['鈴木 玲奈',65,1,'suzuki'],['高橋 美穂',62,1,'takahashi'],['佐藤 美咲',45,0,'sato'],['伊藤 駿',41,0,'ito'],['山田 健',38,0,'yamada']],
+      necks:[['金銭',19],['効果不安',17],['通いにくさ',11],['検討',10],['家族相談',5]],
+      plan:{rows:[['12回','学生・主婦',27,'67%',1],['18回','社会人',26,'62%',0],['24回','社会人',16,'50%',0]],seg:'全店：学生・主婦は <b>12回</b>、社会人は <b>18回</b>。割引依存の店舗は成約率が伸び悩む傾向。'},
+      disc:[['割引提案の比率','54%',1],['全額払い','61%',1],['分割払い','39%',0]],
+      status:'全店の平均成約率は<b>58%</b>（先月+3pt）。梅田60%／難波54%。共通の主因は<b>金銭・効果不安</b>で、成功トークの横展開が有効です。'
+    }
+  };
+  var curStore='梅田店';
+  function renderAdmin(name){
+    curStore=name; var d=ADMIN[name];
+    document.querySelectorAll('#view-admin .pickbar .pick').forEach(function(b){b.classList.toggle('on', b.textContent.trim()===name);});
+    document.getElementById('a-kpi').innerHTML=d.kpi.map(function(x){return '<div class="stat"><div class="v">'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</div><div class="l">'+x[2]+'</div>'+(x[3]?'<div class="d">'+x[3]+'</div>':'')+'</div>';}).join('');
+    var maxc=Math.max.apply(null,d.trend.map(function(t){return t[1];}));
+    document.getElementById('a-trend').innerHTML=d.trend.map(function(t,i){
+      var h=Math.round(t[1]/maxc*95)+5, last=i===d.trend.length-1;
+      return '<div class="tcol"><div class="trate"'+(last?' style="color:var(--terra-d)"':'')+'>'+t[2]+'%</div><div class="tbar" style="height:'+h+'px'+(last?';background:linear-gradient(180deg,#c9794f,var(--terra))':'')+'"></div><div class="tcnt">'+t[1]+'件</div><div class="tm">'+t[0]+'</div></div>';
+    }).join('');
+    document.getElementById('stafflist').innerHTML=d.staff.map(function(s){
+      var star=s[2]?'<span class="star">★</span>':'', cls=s[1]<45?'fil t':'fil';
+      return '<div class="bar click" data-name="'+s[0]+'" data-rate="'+s[1]+'" onclick="detail(\''+s[3]+'\')"><span class="nmb">'+s[0]+star+'</span><div class="trk"><div class="'+cls+'" style="width:'+s[1]+'%"></div></div><span class="pc">'+s[1]+'%</span></div>';
+    }).join('');
+    var maxn=Math.max.apply(null,d.necks.map(function(n){return n[1];}));
+    document.getElementById('a-necks').innerHTML=d.necks.map(function(n){return '<div class="bar"><span class="nmb">'+n[0]+'</span><div class="trk"><div class="fil t" style="width:'+Math.round(n[1]/maxn*100)+'%"></div></div><span class="pc">'+n[1]+'</span></div>';}).join('');
+    document.getElementById('a-plan').innerHTML='<table><tr><th>プラン</th><th>主な客層</th><th class="r">件数</th><th class="r">成約率</th></tr>'+d.plan.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="r">'+r[2]+(r[4]?' <span class="most">最多</span>':'')+'</td><td class="r">'+r[3]+'</td></tr>';}).join('')+'</table><div class="seg"><b>誰にどの回数が多いか：</b>'+d.plan.seg+'</div>';
+    document.getElementById('a-discount').innerHTML=d.disc.map(function(x){return '<div class="row"><span>'+x[0]+'</span><span'+(x[2]?' class="pill"':'')+'>'+x[1]+'</span></div>';}).join('');
+    var dt=document.getElementById('staffdetail'); dt.classList.remove('on'); dt.innerHTML='';
+    document.getElementById('reply-a').classList.remove('on');
+    applyFilters();
+  }
+  function store(name,btn){ renderAdmin(name); }
+  function applyFilters(){
+    var top=document.getElementById('topflt').checked;
+    var q=(document.getElementById('search').value||'').trim();
+    document.querySelectorAll('#stafflist .bar').forEach(function(b){
+      var hide=(top && +b.dataset.rate<45) || (q && b.dataset.name.indexOf(q)<0);
+      b.style.display=hide?'none':'';
+    });
+  }
+  var DET={
+    tanaka:{n:'田中 葵（成約率 70%）',way:'体験で効果を実感してもらってから提案に入る（説明→体験→提案）',plan:'18回プランが得意',cmts:['"説明より先に、首の軽さを体感してもらう"','"価格は総額でなく1回あたりで伝える"']},
+    suzuki:{n:'鈴木 玲奈（成約率 65%）',way:'キャンペーン特典を出すタイミングが的確',plan:'24回プランが得意',cmts:['"今日だけの特典を明確に伝える"','※効果説明とのバランスが今後の課題']},
+    sato:{n:'佐藤 美咲（成約率 45%）',way:'傾聴・寄り添いが強み。提案の一押しが課題',plan:'12回プラン中心',cmts:['改善：価格の話は少回数プラン起点に切り替える']},
+    yamada:{n:'山田 健（成約率 38%）',way:'クロージング前の価値訴求が弱い傾向',plan:'プランが定まっていない',cmts:['田中さんの「説明→体験→提案」をロールプレイで共有すると効果的']},
+    takahashi:{n:'高橋 美穂（成約率 62%）',way:'退店時にその場で次回の目安を伝え、離脱を防ぐ',plan:'18回プランが得意',cmts:['"次回来店の目安をその場で伝える"']},
+    nakamura:{n:'中村 彩（成約率 55%）',way:'効果のビフォーアフターを見せて実感につなげる',plan:'12回プラン中心',cmts:['"写真で変化を実感してもらう"']},
+    ito:{n:'伊藤 駿（成約率 41%）',way:'フォロー連絡が遅れがち。返答日の連絡徹底が課題',plan:'プランが定まっていない',cmts:['予約表と連動したフォロー運用で改善が見込める']}
+  };
+  function detail(key){
+    var d=DET[key]; var el=document.getElementById('staffdetail');
+    el.innerHTML='<h4>'+d.n+'</h4><div class="dl"><b>やり方：</b>'+d.way+'</div><div class="dl"><b>得意プラン：</b>'+d.plan+'</div>'+d.cmts.map(function(c){return '<div class="cmt">'+c+'</div>';}).join('');
+    el.classList.add('on');
+  }
+  var ANS={
+    s:['まずは<b>価格の伝え方</b>から。「高い」と言われたら総額ではなく<b>「1回あたり◯円」</b>に分けて、得られる変化とセットで伝えてみましょう。',
+       '成約率の高い田中さんは、<b>体験で効果を実感してもらってから</b>プランの話に入っています。「説明→体験→提案」の順番を意識すると価格の話もスムーズです。',
+       'あなたの強みは<b>聞く力と、お客様のペースを大事にする姿勢</b>。信頼づくりが上手なので、そこに「あと一歩の提案」を足せば成約は伸びます。'],
+    a:['梅田店は成約率60%（先月+6pt）。失注の主因は<b>金銭ネック12件</b>。フォロー未実施が2件あるので早めの連絡を推奨します。',
+       '<b>山田さん（38%）</b>が要フォロー。クロージング前の価値訴求が弱い傾向です。田中さんのトークをロールプレイで共有すると効果的。',
+       'うまくいっている田中・鈴木さんの共通点は<b>「体験で実感→提案」の順番</b>と、価格を1回あたりで伝えていること。割引に頼りすぎない点も共通です。']
+  };
+  function chat(view,i){
+    var r=document.getElementById('reply-'+view);
+    var msg=(view==='a'&&i===0)?ADMIN[curStore].status:ANS[view][i];
+    r.innerHTML=msg; r.classList.add('on');
+  }
+  var RD={
+    umeda:{title:'梅田店 月次レポート',period:'2026/5/1 〜 5/31 ・ 担当 4名',
+      kpis:[['60','%','成約率','先月 +6pt','up'],['18/12','','成約/失注','',''],['2','件','フォロー復活','',''],['30','件','担当数','','']],
+      necks:[['金銭',100,'12'],['効果不安',67,'8'],['検討',50,'6'],['通いにくさ',42,'5']],
+      staff:{good:'田中 葵（70%）・鈴木 玲奈（65%）',watch:'山田 健（38%）'},
+      plan:'最多プラン：12回（学生・主婦）／割引提案 58%／全額 64%・分割 36%',
+      kz:{themes:[['価格提示',8],['ヒアリング',5],['成功パターン',4],['フォロー',3]],
+        good:'体験で首の軽さを実感してもらってから提案 → 価格がすんなり通った（複数名で再現）',
+        stumble:'価格を聞かれて、先に金額や割引を出してしまう（複数名で共通）',
+        strategy:'少回数プラン起点で「1回あたり◯円」提示を試す／持ち帰り前に「一番気になる点」を質問'},
+      focus:['価値訴求トーク（説明→体験→提案）の統一','フォロー連絡の徹底']},
+    namba:{title:'難波店 月次レポート',period:'2026/5/1 〜 5/31 ・ 担当 3名',
+      kpis:[['54','%','成約率','先月 -2pt','down'],['14/12','','成約/失注','',''],['1','件','フォロー復活','',''],['26','件','担当数','','']],
+      necks:[['効果不安',100,'9'],['金銭',78,'7'],['通いにくさ',67,'6'],['検討',44,'4']],
+      staff:{good:'高橋 美穂（62%）',watch:'伊藤 駿（41%）'},
+      plan:'最多プラン：18回（社会人）／割引提案 49%／全額 58%・分割 42%',
+      kz:{themes:[['フォロー',6],['効果説明',5],['価格提示',3],['成功パターン',2]],
+        good:'退店時にその場で次回の目安を伝えると、離脱が減った（高橋）',
+        stumble:'返答日の連絡を忘れがち＝フォロー漏れが失注につながっている',
+        strategy:'退店時に次回来店の目安を伝える／効果のビフォーアフターを見せる'},
+      focus:['フォロー漏れ防止（予約表と連動）','効果実感の見せ方の改善']},
+    all:{title:'全店合計レポート',period:'2026/5/1 〜 5/31 ・ 2店舗 / 担当 7名',
+      kpis:[['58','%','平均成約率','先月 +3pt','up'],['41/30','','成約/失注','',''],['31','%','フォロー復活率','',''],['2','店','店舗数','','']],
+      cmp:[['梅田店',60,'60%'],['難波店',54,'54%']],
+      necks:[['金銭',100,'19'],['効果不安',89,'17'],['通いにくさ',58,'11'],['検討',53,'10']],
+      spread:'田中（梅田）の「体験→提案」、高橋（難波）の「その場で次回予約」を全店ロールプレイで共有',
+      plan:'高成約は少回数＋価値訴求型。割引依存は成約率が伸び悩む傾向',
+      kz:{themes:[['価格提示',11],['フォロー',9],['効果説明',8],['成功パターン',6]],
+        good:'「説明→体験→提案」の順番が成約率の高い店舗・人に共通',
+        stumble:'店舗差あり：梅田は「価格提示の順番」、難波は「フォロー漏れ」が共通課題',
+        strategy:'全社：成功トークを標準化／フォロー運用を予約表連動で統一'},
+      focus:['成功トーク（説明→体験→提案）の横展開','フォロー運用の標準化（予約表連動）']}
+  };
+  function rbars(arr,cls){
+    return arr.map(function(n){return '<div class="bar"><span class="nmb">'+n[0]+'</span><div class="trk"><div class="fil '+(cls||'')+'" style="width:'+n[1]+'%"></div></div><span class="pc">'+n[2]+'</span></div>';}).join('');
+  }
+  function renderRep(k){
+    var d=RD[k]; var h='<div class="doc">';
+    h+='<div class="rhead"><div class="rk">MEETING REPORT</div><h1>'+d.title+'</h1><div class="rp">'+d.period+'</div></div>';
+    h+='<div class="rsec"><h2><span class="b"></span>サマリー</h2><div class="kpis">'+d.kpis.map(function(x){return '<div class="kp"><div class="v">'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</div><div class="l">'+x[2]+'</div>'+(x[3]?'<div class="d '+x[4]+'">'+x[3]+'</div>':'')+'</div>';}).join('')+'</div></div>';
+    if(d.cmp){h+='<div class="rsec"><h2><span class="b"></span>店舗比較（成約率）</h2>'+rbars(d.cmp,'s')+'</div>';}
+    h+='<div class="rsec"><h2><span class="b"></span>失注ネック ランキング</h2>'+rbars(d.necks,'t')+'</div>';
+    if(d.staff){h+='<div class="rsec"><h2><span class="b"></span>担当者ハイライト</h2><div class="row2"><div class="tile good"><div class="h">うまくいっている</div><div class="nm2">'+d.staff.good+'</div></div><div class="tile watch"><div class="h">要フォロー</div><div class="nm2">'+d.staff.watch+'</div></div></div></div>';}
+    if(d.spread){h+='<div class="rsec"><h2><span class="b"></span>横展開したいやり方</h2><div class="tile good"><div class="nm2" style="font-weight:500">'+d.spread+'</div></div></div>';}
+    h+='<div class="rsec"><h2><span class="b"></span>プラン・割引</h2><div style="font-size:12.5px;color:var(--ink2)">'+d.plan+'</div></div>';
+    h+='<div class="rsec"><h2><span class="b"></span>本日の気づき（集約）</h2><div class="kz">';
+    h+='<div class="kzt">'+d.kz.themes.map(function(t){return '<span class="kzchip">'+t[0]+'<b>'+t[1]+'</b></span>';}).join('')+'</div>';
+    h+='<div class="kzitem gd"><div class="kh">▲ 横展開したい好事例</div>'+d.kz.good+'</div>';
+    h+='<div class="kzitem st"><div class="kh">● 共通のつまずき</div>'+d.kz.stumble+'</div>';
+    h+='<div class="kzitem sg"><div class="kh">→ 次の作戦（来月試す）</div>'+d.kz.strategy+'</div>';
+    h+='<div class="kznote">毎日の気づきをAIがテーマ別に集約。数字＝件数。生データは別紙で全件参照可。</div></div></div>';
+    h+='<div class="focus"><div class="h">来月の重点</div><ol>'+d.focus.map(function(f){return '<li>'+f+'</li>';}).join('')+'</ol></div></div>';
+    document.getElementById('rep-body').innerHTML=h;
+  }
+  function repTab(k,btn){
+    document.querySelectorAll('.rtoggle button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on'); renderRep(k);
+  }
+  renderAdmin('梅田店');
+  renderRep('umeda');
+</script>
+</body>
+</html>
